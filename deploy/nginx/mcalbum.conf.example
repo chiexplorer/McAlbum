@@ -1,6 +1,6 @@
 server {
     listen 80;
-    server_name mcalbum.example.com;
+    server_name vanilla-survival.cn www.vanilla-survival.cn;
 
     # Nuxt 只作为静态页面框架部署。
     root /srv/mcalbum/apps/web/.output/public;

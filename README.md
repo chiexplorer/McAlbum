@@ -48,7 +48,7 @@ npm run check:web
 - `/stories` 与 `/stories/:id`：历史作品集及专题详情；
 - `/players` 与 `/players/:id`：只公开已获许可记录的玩家列表与详情。
 
-部署前在环境变量中将 `NUXT_PUBLIC_SITE_URL` 设置为正式站点根地址。该值用于 Canonical、Open Graph、`sitemap.xml` 和 `robots.txt`；默认的 `http://localhost:3000` 仅供本地开发。
+部署前在环境变量中将 `NUXT_PUBLIC_SITE_URL` 设置为正式站点根地址。本项目备案准备阶段使用 `http://www.vanilla-survival.cn`，备案通过并配置证书后切换为 `https://www.vanilla-survival.cn`。该值用于 Canonical、Open Graph、`sitemap.xml` 和 `robots.txt`；默认的 `http://localhost:3000` 仅供本地开发。
 
 ## 内容校验
 
@@ -136,7 +136,7 @@ npm run dev:web
 
 照片或作品集进入 `published` 状态后，公开列表和详情会在浏览器刷新时通过 FastAPI 读取最新内容，不需要重新启动或重新构建 Nuxt。静态 JSON 仍作为首屏和 API 故障兜底；管理员的“同步并重建”只用于更新 SEO 页面和归档快照。
 
-开发环境默认不允许 API 直接执行静态重建。需要生成归档快照时，确认部署目录与备份策略后再把 `MCALBUM_ENABLE_BUILD_TRIGGER` 设为 `true`；生产环境还必须启用 HTTPS，并把 `MCALBUM_COOKIE_SECURE` 设为 `true`。
+开发环境默认不允许 API 直接执行静态重建。需要生成归档快照时，确认部署目录与备份策略后再把 `MCALBUM_ENABLE_BUILD_TRIGGER` 设为 `true`；生产环境真实登录和投稿前必须启用 HTTPS，并把 `MCALBUM_COOKIE_SECURE` 设为 `true`。备案准备阶段可以使用 HTTP，但不要通过公网传输真实账号、密码或敏感内容。
 
 生产环境建议将 `NUXT_PUBLIC_API_BASE` 构建为同源 `/api`，并参考 `deploy/nginx/mcalbum.conf.example`：Nginx 需要代理 FastAPI、把 `/media/` 映射到持久化的 `storage/variants`，并把不存在的页面路径回退到 Nuxt 生成的 `200.html`。因此新发布照片和作品集的详情路由都不依赖静态重建。
 

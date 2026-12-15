@@ -18,6 +18,9 @@ useHead(() => ({
       <div class="page-container site-footer__inner">
         <p>数字影集 · 一座由玩家共同整理的数字档案馆</p>
         <p>时间按中国北京（UTC+08:00）记录</p>
+        <p>
+          <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026080910号</a>
+        </p>
       </div>
     </footer>
   </div>
