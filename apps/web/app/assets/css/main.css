@@ -368,6 +368,8 @@ img { display: block; max-width: 100%; }
 
 .site-footer { border-top: 1px solid var(--line); }
 .site-footer__inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem 2rem; padding-block: 2rem; color: var(--ink-muted); font-size: 0.8rem; }
+.site-footer__filing { display: inline-flex; align-items: center; gap: 0.35rem; }
+.site-footer__filing img { flex-shrink: 0; }
 
 .section-more { display: inline-block; margin-top: 2.5rem; }
 .story-band__actions { display: grid; gap: 1rem; justify-items: start; }

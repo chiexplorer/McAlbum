@@ -21,6 +21,12 @@ useHead(() => ({
         <p>
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026080910号</a>
         </p>
+        <p>
+          <a class="site-footer__filing" href="https://beian.mps.gov.cn/#/query/webSearch?code=41010502008293" rel="noopener noreferrer" target="_blank">
+            <img src="/compliance/public-security.png" width="18" height="20" alt="" loading="lazy">
+            <span>豫公网安备41010502008293号</span>
+          </a>
+        </p>
       </div>
     </footer>
   </div>
