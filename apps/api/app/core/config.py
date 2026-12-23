@@ -3,7 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     )
     web_project_root: Path = PROJECT_ROOT / "apps" / "web"
     enable_build_trigger: bool = False
+    monitor_base_url: str = ""
+    monitor_token: SecretStr = SecretStr("")
 
     model_config = SettingsConfigDict(
         env_prefix="MCALBUM_",

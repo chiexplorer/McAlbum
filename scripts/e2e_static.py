@@ -62,6 +62,19 @@ def stub_public_api(page: Page) -> None:
         re.compile(r"^http://(?:localhost|127\.0\.0\.1):8000/api/auth/session$"),
         lambda route: route.fulfill(status=204),
     )
+    page.route(
+        re.compile(r"^http://(?:localhost|127\.0\.0\.1):8000/api/public/tags$"),
+        lambda route: route.fulfill(status=200, content_type="application/json", body="[]"),
+    )
+    page.route(
+        re.compile(r"^http://(?:localhost|127\.0\.0\.1):8000/api/public/server-status$"),
+        lambda route: route.fulfill(
+            status=200, content_type="application/json",
+            body='{"available":false,"players_available":false,"checked_at":null,'
+                 '"minecraft_version":null,"fabric_version":null,"latency_ms":null,'
+                 '"mspt":null,"online_players":null,"players":[]}',
+        ),
+    )
 
 
 def main() -> int:
@@ -101,8 +114,12 @@ def main() -> int:
                 open_page(page, base_url, path)
 
             open_page(page, base_url, "/")
-            assert page.locator(".principles-section li").count() == 3
-            assert page.locator(".image-comparison > div").count() == 2
+            assert page.locator(".server-feature-grid li").count() == 4
+            assert page.get_by_role("heading", name=re.compile(r"轻规则，\s*长相处。")).count() == 1
+            carousel = page.get_by_role("region", name="服务器代表性截图")
+            carousel.get_by_role("button", name="下一张截图").click()
+            assert carousel.locator(".server-carousel__count").inner_text().startswith("02")
+            assert carousel.get_by_role("button", name="播放轮播").count() == 1
             initial_transfer_bytes = page.evaluate(
                 "performance.getEntriesByType('resource')"
                 ".reduce((total, entry) => total + entry.encodedBodySize, 0)"
@@ -110,6 +127,8 @@ def main() -> int:
             assert initial_transfer_bytes <= 2 * 1024 * 1024, (
                 f"首页初始资源超过 2 MiB：{initial_transfer_bytes} bytes"
             )
+            page.reload()
+            page.wait_for_load_state("networkidle")
             page.keyboard.press("Home")
             page.keyboard.press("Tab")
             assert page.locator(":focus").get_attribute("class") == "skip-link"
@@ -165,7 +184,11 @@ def main() -> int:
 
             assert not errors, f"浏览器控制台错误：{errors}"
             assert not any("originals" in request or "yang/files" in request for request in requests)
-            assert not any(request.lower().endswith((".png", ".jpg", ".jpeg")) for request in requests)
+            assert not any(
+                request.lower().endswith((".png", ".jpg", ".jpeg"))
+                and not request.endswith("/compliance/public-security.png")
+                for request in requests
+            )
 
             response = page.goto(f"{base_url}/missing-archive")
             page.wait_for_load_state("networkidle")
