@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useServerStatus } from '~/composables/useServerStatus'
 import { getHomeContent, getPlayerIndexContent } from '~/repositories/json-content'
 
 const { site, coverAsset } = getHomeContent()
@@ -83,6 +84,10 @@ usePageSeo({
             <p>原版生存风格，离线可进，需通过审核，加白名单后即可游玩。</p>
             <p>自2025年4月运营至今，长期存档不换周目。</p>
           </div>
+          <dl class="server-welcome__contact">
+            <div><dt>服务器地址：</dt><dd>mc.vanilla-survival.cn</dd></div>
+            <div><dt>审核 Q 群：</dt><dd>282637984</dd></div>
+          </dl>
           <p class="server-welcome__rule">注意投影放置、打印以及其它破坏平衡的模组不被允许。</p>
           <div class="welcome-links">
             <a href="#recent-photos">浏览世界留影</a>
