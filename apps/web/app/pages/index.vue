@@ -4,13 +4,13 @@ import { getHomeContent, getPlayerIndexContent } from '~/repositories/json-conte
 
 const { site, coverAsset } = getHomeContent()
 const { players: profiles } = getPlayerIndexContent()
-const { photos } = usePublicPhotos()
+const { slides: configuredSlides } = useHomeCarousel()
+const failedSlides = ref<string[]>([])
+const slides = computed(() => configuredSlides.value.filter(entry => !failedSlides.value.includes(entry.photo.id)))
 const { status } = useServerStatus()
-const slides = computed(() => [...photos.value]
-  .sort((a, b) => Number(b.photo.featured) - Number(a.photo.featured)
-    || b.photo.capturedAt.localeCompare(a.photo.capturedAt))
-  .slice(0, 5))
 const slide = ref(0)
+watch(slides, () => { slide.value = 0 })
+watch(configuredSlides, () => { failedSlides.value = [] })
 const paused = ref(false)
 const reducedMotion = ref(false)
 const hovering = ref(false)
@@ -34,10 +34,10 @@ const features = [
   { title: '支持离线账号', text: '离线账号也可申请加入，但需通过审核与白名单' },
   { title: '稳定运行', text: '长期周目，技术型运维，保障联机质量' },
 ]
-const failedAvatars = ref<Record<string, string>>({})
 const playerCards = computed(() => (status.value?.players ?? []).map(name => ({
   name,
   avatar: status.value?.player_avatars[name],
+  uploadedAvatar: status.value?.player_uploaded_avatars[name],
   profile: profiles.find(profile => profile.name.toLowerCase() === name.toLowerCase()),
 })))
 
@@ -45,6 +45,12 @@ const playerCards = computed(() => (status.value?.players ?? []).map(name => ({
 function moveSlide(offset: number): void {
   paused.value = true
   slide.value = (slide.value + offset + slides.value.length) % (slides.value.length || 1)
+}
+
+/** 依据报错图片自身的标识移除失效项，避免切换动画期间误删下一张。 */
+function discardFailedSlide(event: Event): void {
+  const id = (event.target as HTMLImageElement).dataset.photoId
+  if (id) failedSlides.value.push(id)
 }
 
 let interval: ReturnType<typeof setInterval> | undefined
@@ -60,7 +66,7 @@ onMounted(() => {
     if (autoPlaying.value && !hovering.value && !focused.value && !document.hidden && slides.value.length > 1) {
       slide.value = (slide.value + 1) % slides.value.length
     }
-  }, 7000)
+  }, 5000)
 })
 onBeforeUnmount(() => {
   clearInterval(interval)
@@ -94,9 +100,6 @@ usePageSeo({
             <a href="#server-features">了解游玩规则</a>
           </div>
         </div>
-        <div class="server-emblem" aria-label="服务器图标预留位置" role="img">
-          <span class="emblem-lantern" aria-hidden="true"></span>
-        </div>
         <div class="server-metrics" aria-label="服务器实时状态">
           <dl>
             <div><dt>Ping <span>监测延迟</span></dt><dd>{{ status?.latency_ms != null ? `${Math.round(status.latency_ms)} ms` : '—' }}</dd></div>
@@ -111,7 +114,7 @@ usePageSeo({
     <section id="recent-photos" class="server-gallery" aria-labelledby="gallery-title">
       <header class="page-container home-heading">
         <h2 id="gallery-title">世界留影</h2>
-        <nav class="gallery-links" aria-label="影像档案"><NuxtLink to="/stories">历史专题</NuxtLink><NuxtLink to="/album">完整相册 ↗</NuxtLink></nav>
+        <nav class="gallery-links" aria-label="影像档案"><NuxtLink to="/stories">作品集</NuxtLink><NuxtLink to="/album">完整相册 ↗</NuxtLink></nav>
       </header>
       <div class="server-carousel page-container" role="region" aria-roledescription="轮播图" aria-label="服务器代表性截图"
         @mouseenter="hovering = true" @mouseleave="hovering = false"
@@ -119,7 +122,7 @@ usePageSeo({
         <div class="server-carousel__image" :aria-live="autoPlaying ? 'off' : 'polite'">
           <Transition name="server-slide" mode="out-in">
             <NuxtLink v-if="activeSlide" :key="activeSlide.photo.id" :to="`/photos/${activeSlide.photo.id}`" :aria-label="`查看照片：${activeSlide.photo.title}`">
-              <AppMedia :asset="activeSlide.asset" :alt="activeSlide.asset.altText" sizes="(max-width: 840px) 100vw, 90vw" />
+              <AppMedia :asset="activeSlide.asset" :alt="activeSlide.asset.altText" :data-photo-id="activeSlide.photo.id" sizes="(max-width: 840px) 100vw, 90vw" @error="discardFailedSlide" />
             </NuxtLink>
             <AppMedia v-else :asset="coverAsset" :alt="coverAsset.altText" />
           </Transition>
@@ -148,19 +151,7 @@ usePageSeo({
       <header class="home-heading"><h2 id="home-players-title">在线玩家</h2><NuxtLink to="/players">翻阅万家志 ↗</NuxtLink></header>
       <ul v-if="playerCards.length" class="server-player-grid">
         <li v-for="player in playerCards" :key="player.name">
-          <span class="server-player-avatar" aria-hidden="true">
-            <img
-              v-if="player.avatar && failedAvatars[player.name] !== player.avatar"
-              :src="player.avatar"
-              width="64"
-              height="64"
-              alt=""
-              loading="lazy"
-              referrerpolicy="no-referrer"
-              @error="failedAvatars[player.name] = player.avatar"
-            >
-            <template v-else>{{ player.name.slice(0, 1).toUpperCase() }}</template>
-          </span>
+          <PlayerAvatar :name="player.name" :uploaded-url="player.uploadedAvatar" :online-url="player.avatar" />
           <h3>{{ player.name }}</h3><p v-if="player.profile?.bio">{{ player.profile.bio }}</p>
           <NuxtLink v-if="player.profile" :to="`/players/${player.profile.id}`">查看玩家档案 ↗</NuxtLink>
         </li>

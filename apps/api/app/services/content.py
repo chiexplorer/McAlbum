@@ -28,6 +28,7 @@ UPDATE_PERMISSIONS = {"photo": "photo.update.own", "story": "story.update.own"}
 PUBLISH_PERMISSIONS = {"photo": "photo.publish.own", "story": "story.publish.own"}
 ARCHIVE_PERMISSIONS = {"photo": "photo.archive.own", "story": "story.archive.own"}
 DELETE_PERMISSIONS = {"photo": "photo.delete.any", "story": "story.delete.any"}
+DELETE_OWN_PERMISSIONS = {"photo": "photo.delete.own", "story": "story.delete.own"}
 RELATION_FIELDS = {
     "photo": ("tags", "player_ids", "story_ids"),
     "story": ("player_ids",),
@@ -47,7 +48,7 @@ def new_story_id() -> str:
 
 
 class ContentService:
-    """普通用户只能修改自己的草稿；实体关系始终写入关联表。"""
+    """校验本人编目和全站管理权限，实体关系始终写入关联表。"""
 
     def __init__(self, db: Session) -> None:
         self.db = db
@@ -55,11 +56,14 @@ class ContentService:
         self.auth = AuthService(db)
 
     def list_for(self, kind: ContentKind, principal: Principal) -> list[dict[str, Any]]:
-        model = CONTENT_MODELS[kind]
-        if principal.can(DELETE_PERMISSIONS[kind]):
-            items = list(self.db.scalars(select(model).order_by(model.updated_at.desc())))
-        else:
-            items = self.repo.list_owned(model, principal.user.id)
+        items = self.repo.list_owned(CONTENT_MODELS[kind], principal.user.id)
+        return [self.serialize(kind, item) for item in items]
+
+    def list_all(self, kind: ContentKind, principal: Principal) -> list[dict[str, Any]]:
+        """全站管理使用独立列表，并复用删除任意内容的管理权限。"""
+
+        AuthService.require(principal, DELETE_PERMISSIONS[kind])
+        items = self.repo.list_all(CONTENT_MODELS[kind])
         return [self.serialize(kind, item) for item in items]
 
     def create(
@@ -149,12 +153,18 @@ class ContentService:
         return self.serialize(kind, item)
 
     def delete(self, kind: ContentKind, item_id: str, principal: Principal) -> dict[str, Any]:
-        """管理员软删除内容，保留关系与审计记录以便追溯。"""
+        """按归属软删除内容，保留关系、原图与审计记录以便追溯。"""
 
-        AuthService.require(principal, DELETE_PERMISSIONS[kind])
-        item = self.repo.get(CONTENT_MODELS[kind], item_id)
+        if not principal.can(DELETE_PERMISSIONS[kind]):
+            AuthService.require(principal, DELETE_OWN_PERMISSIONS[kind])
+        # 锁定并刷新记录，避免并发删除重复写入审计。
+        item = self.db.get(
+            CONTENT_MODELS[kind], item_id, with_for_update=True, populate_existing=True
+        )
         if item is None:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "内容不存在")
+        if item.author_user_id != principal.user.id:
+            AuthService.require(principal, DELETE_PERMISSIONS[kind])
         if item.status == "deleted":
             raise HTTPException(status.HTTP_409_CONFLICT, "内容已经删除")
         previous = item.status

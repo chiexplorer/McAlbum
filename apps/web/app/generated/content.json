@@ -24,6 +24,11 @@
     "minecraftVersion": "待确认",
     "fabricVersion": "待确认"
   },
+  "homeCarousel": {
+    "$schema": "../contracts/json-schema/home-carousel.schema.json",
+    "mode": "auto",
+    "photoIds": []
+  },
   "photos": [
     {
       "$schema": "../../contracts/json-schema/photo.schema.json",

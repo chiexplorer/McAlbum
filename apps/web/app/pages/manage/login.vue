@@ -1,6 +1,11 @@
 <script setup lang="ts">
 const api = useManageApi()
-const mode = ref<'login' | 'register'>('login')
+const route = useRoute()
+const mode = computed<'login' | 'register'>(() => route.query.mode === 'register' ? 'register' : 'login')
+
+function changeMode(next: 'login' | 'register'): void {
+  navigateTo({ path: route.path, query: next === 'register' ? { mode: 'register' } : {} })
+}
 const username = ref('')
 const displayName = ref('')
 const minecraftName = ref('')
@@ -62,8 +67,8 @@ async function submit() {
     </section>
     <section class="manage-login__form">
       <div class="manage-login__switch" role="tablist" aria-label="账号方式">
-        <button type="button" :aria-selected="mode === 'login'" @click="mode = 'login'">登录</button>
-        <button type="button" :aria-selected="mode === 'register'" @click="mode = 'register'">申请账号</button>
+        <button type="button" :aria-selected="mode === 'login'" @click="changeMode('login')">登录</button>
+        <button type="button" :aria-selected="mode === 'register'" @click="changeMode('register')">申请账号</button>
       </div>
       <form class="manage-form" @submit.prevent="submit">
         <label>用户名<input v-model.trim="username" autocomplete="username" minlength="3" maxlength="64" required></label>

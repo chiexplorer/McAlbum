@@ -8,6 +8,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query, Request, Response, status
 
 from app.api.dependencies import Db
+from app.schemas.home_carousel import PublicHomeCarousel
 from app.schemas.public_content import (
     PublicPhotoDetail,
     PublicPhotoEntry,
@@ -16,6 +17,7 @@ from app.schemas.public_content import (
     PublicStoryDetail,
     PublicStoryEntry,
 )
+from app.services.home_carousel import HomeCarouselService
 from app.services.public_content import PublicContentService
 
 router = APIRouter(prefix="/public")
@@ -38,6 +40,12 @@ def set_cache_headers(request: Request, response: Response, payload: Any) -> Res
 def list_public_tags(request: Request, response: Response, db: Db) -> Any:
     tags = PublicContentService(db).list_tags()
     return set_cache_headers(request, response, tags) or tags
+
+
+@router.get("/home-carousel", response_model=PublicHomeCarousel)
+def get_home_carousel(request: Request, response: Response, db: Db) -> Any:
+    payload = HomeCarouselService(db).public().model_dump(by_alias=True)
+    return set_cache_headers(request, response, payload) or payload
 
 
 @router.get("/photos", response_model=list[PublicPhotoEntry])

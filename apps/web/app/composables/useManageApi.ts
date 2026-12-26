@@ -20,6 +20,9 @@ export function useManageApi() {
   const config = useRuntimeConfig()
   const session = useState<SessionResponse | null>('manage-session', () => null)
   const loading = useState('manage-session-loading', () => false)
+  const nuxtApp = useNuxtApp() as ReturnType<typeof useNuxtApp> & {
+    _manageSessionRestore?: Promise<SessionResponse | null>
+  }
 
   function csrfFromCookie() {
     if (!import.meta.client) return ''
@@ -42,16 +45,22 @@ export function useManageApi() {
   }
 
   async function restore() {
-    if (!import.meta.client || loading.value || session.value) return session.value
+    if (!import.meta.client || session.value) return session.value
+    if (nuxtApp._manageSessionRestore) return nuxtApp._manageSessionRestore
     loading.value = true
-    try {
-      session.value = await request<SessionResponse>('/auth/session')
-    } catch {
-      session.value = null
-    } finally {
-      loading.value = false
-    }
-    return session.value
+    // 页头与受保护页面共享同一请求，等待同一个认证结果。
+    nuxtApp._manageSessionRestore = (async () => {
+      try {
+        session.value = await request<SessionResponse>('/auth/session')
+      } catch {
+        session.value = null
+      } finally {
+        loading.value = false
+        nuxtApp._manageSessionRestore = undefined
+      }
+      return session.value
+    })()
+    return nuxtApp._manageSessionRestore
   }
 
   async function login(username: string, password: string) {

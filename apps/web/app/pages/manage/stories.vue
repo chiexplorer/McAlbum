@@ -129,10 +129,15 @@ async function transition(story: StoryItem, target_status: string) {
 }
 
 async function remove(story: StoryItem) {
-  if (!window.confirm('确认删除这个作品集？')) return
+  if (!window.confirm('确认删除这个作品集？原图和历史记录仍会保留。')) return
   try {
     const updated = await api.request<StoryItem>(`/manage/stories/${story.id}`, { method: 'DELETE' })
     stories.value[stories.value.findIndex(item => item.id === updated.id)] = updated
+    if (editingId.value === story.id) {
+      editingId.value = null
+      Object.assign(form, { title: '', summary: '', cover_asset_id: '' })
+      blocks.value = []
+    }
   } catch (caught) { error.value = api.errorMessage(caught) }
 }
 </script>
@@ -167,8 +172,16 @@ async function remove(story: StoryItem) {
       <button class="manage-primary" type="submit" :disabled="busy || blocks.length === 0">保存作品集草稿</button>
     </form>
     <section class="manage-records">
-      <h2>作品集记录</h2>
-      <article v-for="story in stories" :key="story.id"><div><span class="manage-status" :data-status="story.status">{{ story.status }}</span><h3>{{ story.title }}</h3><p>{{ story.summary }}</p></div><div class="manage-actions"><button v-if="story.author_user_id === api.session.value?.user.id && api.can('story.update.own')" type="button" @click="edit(story)">编辑</button><button v-if="story.author_user_id === api.session.value?.user.id && ['draft', 'rejected', 'archived'].includes(story.status) && api.can('story.publish.own')" type="button" @click="transition(story, 'published')">发布</button><button v-if="story.author_user_id === api.session.value?.user.id && story.status === 'published' && api.can('story.archive.own')" type="button" @click="transition(story, 'archived')">归档</button><button v-if="story.status !== 'deleted' && api.can('story.delete.any')" type="button" @click="remove(story)">删除</button></div></article>
+      <h2>我的作品集记录</h2>
+      <article v-for="story in stories" :key="story.id">
+        <div><span class="manage-status" :data-status="story.status">{{ story.status }}</span><h3>{{ story.title }}</h3><p>{{ story.summary }}</p></div>
+        <div class="manage-actions">
+          <button v-if="story.status !== 'deleted' && story.author_user_id === api.session.value?.user.id && api.can('story.update.own')" type="button" @click="edit(story)">编辑</button>
+          <button v-if="story.author_user_id === api.session.value?.user.id && ['draft', 'rejected', 'archived'].includes(story.status) && api.can('story.publish.own')" type="button" @click="transition(story, 'published')">发布</button>
+          <button v-if="story.author_user_id === api.session.value?.user.id && story.status === 'published' && api.can('story.archive.own')" type="button" @click="transition(story, 'archived')">归档</button>
+          <button v-if="story.status !== 'deleted' && story.author_user_id === api.session.value?.user.id && (api.can('story.delete.own') || api.can('story.delete.any'))" type="button" @click="remove(story)">删除</button>
+        </div>
+      </article>
     </section>
   </ManageShell>
 </template>

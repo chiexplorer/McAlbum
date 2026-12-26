@@ -12,6 +12,11 @@ export interface ResolvedPhoto {
   asset: PublicMediaAsset
 }
 
+export interface HomeCarouselContent {
+  mode: 'auto' | 'manual'
+  items: ResolvedPhoto[]
+}
+
 export interface ResolvedStory {
   story: Story
   coverAsset: DisplayMediaAsset
@@ -80,6 +85,7 @@ export interface PlayerDetailContent {
 
 export interface ContentRepository {
   getHomeContent(): HomeContent
+  getHomeCarousel(): HomeCarouselContent
   getAlbumContent(): AlbumContent
   getPhotoContent(id: string): PhotoDetailContent | undefined
   getStoryContent(id: string): StoryDetailContent | undefined

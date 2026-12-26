@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   builtInStoryPackageSchema,
+  homeCarouselSchema,
   photoSchema,
   playerSchema,
   publicMediaAssetSchema,
@@ -29,11 +30,18 @@ function readCollection(name: string): unknown[] {
 describe('content schemas', () => {
   it('accepts every current JSON content document through the Zod mirror', () => {
     siteContentSchema.parse(readJson(`${contentRoot}/site.json`))
+    homeCarouselSchema.parse(readJson(`${contentRoot}/home-carousel.json`))
     readCollection('media-assets').forEach(document => internalMediaAssetSchema.parse(document))
     readCollection('photos').forEach(document => photoSchema.parse(document))
     readCollection('stories').forEach(document => storySchema.parse(document))
     readCollection('built-in-stories').forEach(document => builtInStoryPackageSchema.parse(document))
     readCollection('players').forEach(document => playerSchema.parse(document))
+  })
+
+  it('轮播快照允许全部失效后的空列表，并拒绝重复或超过五张照片', () => {
+    expect(homeCarouselSchema.parse({ mode: 'manual', photoIds: [] }).photoIds).toEqual([])
+    expect(() => homeCarouselSchema.parse({ mode: 'manual', photoIds: ['photo-one', 'photo-one'] })).toThrow()
+    expect(() => homeCarouselSchema.parse({ mode: 'auto', photoIds: Array.from({ length: 6 }, (_, i) => `photo-${i}`) })).toThrow()
   })
 
   it('accepts an empty optional photo description', () => {

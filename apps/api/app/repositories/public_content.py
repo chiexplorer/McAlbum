@@ -36,6 +36,25 @@ class PublicContentRepository:
         )
         return list(rows.tuples())
 
+    def carousel_photos(self, photo_ids: list[str] | None) -> list[tuple[Photo, MediaAsset]]:
+        """轮播只使用已发布、处理完成且存在公开变体的照片。"""
+
+        statement = (
+            select(Photo, MediaAsset)
+            .join(MediaAsset, MediaAsset.id == Photo.asset_id)
+            .where(
+                Photo.status == "published", MediaAsset.processing_status == "ready",
+                select(MediaVariant.id).where(MediaVariant.asset_id == MediaAsset.id).exists(),
+            )
+        )
+        if photo_ids is not None:
+            statement = statement.where(Photo.id.in_(photo_ids))
+        else:
+            statement = statement.order_by(
+                Photo.featured.desc(), Photo.captured_at.desc(), Photo.id.desc(),
+            ).limit(5)
+        return [(photo, asset) for photo, asset in self.db.execute(statement)]
+
     def list_photo_feed(
         self,
         *,

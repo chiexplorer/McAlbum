@@ -9,9 +9,11 @@ onMounted(async () => {
 
 const links = computed(() => [
   { to: '/manage', label: '工作台', show: true },
-  { to: '/manage/photos', label: '上传照片', show: ['photo.create', 'photo.update.own', 'photo.delete.any'].some(api.can) },
+  { to: '/manage/photos', label: '上传照片', show: ['photo.create', 'photo.update.own', 'photo.publish.own', 'photo.archive.own', 'photo.delete.own', 'photo.delete.any'].some(api.can) },
   { to: '/manage/media', label: '媒体库', show: api.can('photo.create') },
-  { to: '/manage/stories', label: '作品集', show: ['story.create', 'story.update.own', 'story.delete.any'].some(api.can) },
+  { to: '/manage/stories', label: '作品集', show: ['story.create', 'story.update.own', 'story.publish.own', 'story.archive.own', 'story.delete.own', 'story.delete.any'].some(api.can) },
+  { to: '/manage/content', label: '内容管理', show: ['photo.delete.any', 'story.delete.any'].some(api.can) },
+  { to: '/manage/carousel', label: '首页轮播', show: api.can('home.carousel.manage') },
   { to: '/manage/tags', label: '标签管理', show: api.can('tag.manage') },
   { to: '/manage/profile', label: '玩家档案', show: api.can('profile.manage.own') },
   { to: '/manage/users', label: '账号与角色', show: ['user.review', 'user.role.assign', 'user.ban', 'role.permissions.manage', 'comment.delete.any'].some(api.can) },

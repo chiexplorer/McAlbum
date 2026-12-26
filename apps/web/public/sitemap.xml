@@ -4,6 +4,11 @@
   <url><loc>http://localhost:3000/album</loc></url>
   <url><loc>http://localhost:3000/stories</loc></url>
   <url><loc>http://localhost:3000/players</loc></url>
+  <url><loc>http://localhost:3000/rules</loc></url>
+  <url><loc>http://localhost:3000/history</loc></url>
+  <url><loc>http://localhost:3000/facilities</loc></url>
+  <url><loc>http://localhost:3000/violations</loc></url>
+  <url><loc>http://localhost:3000/creations</loc></url>
   <url><loc>http://localhost:3000/photos/festival-food-stall</loc></url>
   <url><loc>http://localhost:3000/photos/festival-market-group</loc></url>
   <url><loc>http://localhost:3000/photos/lantern-stall-at-night</loc></url>

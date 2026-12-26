@@ -32,6 +32,11 @@ class ContentRepository:
             )
         )
 
+    def list_all(self, model: type[ModelT]) -> list[ModelT]:
+        """为全站内容管理按更新时间返回记录。"""
+
+        return list(self.db.scalars(select(model).order_by(model.updated_at.desc())))  # type: ignore[attr-defined]
+
     def list_pending(self, model: type[ModelT]) -> list[ModelT]:
         return list(
             self.db.scalars(

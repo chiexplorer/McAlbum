@@ -21,11 +21,13 @@ PERMISSION_DEFINITIONS = (
     ("photo.update.own", "修改自己的照片", "照片", "修改本人照片的编目信息"),
     ("photo.publish.own", "发布自己的照片", "照片", "发布本人创建的照片"),
     ("photo.archive.own", "归档自己的照片", "照片", "归档本人已发布的照片"),
+    ("photo.delete.own", "删除自己的照片", "照片", "以软删除方式处理本人照片"),
     ("photo.delete.any", "删除任意照片", "照片", "以软删除方式处理照片"),
     ("story.create", "创建作品集", "作品集", "创建作品集草稿"),
     ("story.update.own", "修改自己的作品集", "作品集", "修改本人作品集"),
     ("story.publish.own", "发布自己的作品集", "作品集", "发布本人作品集"),
     ("story.archive.own", "归档自己的作品集", "作品集", "归档本人作品集"),
+    ("story.delete.own", "删除自己的作品集", "作品集", "以软删除方式处理本人作品集"),
     ("story.delete.any", "删除任意作品集", "作品集", "以软删除方式处理作品集"),
     ("profile.manage.own", "管理自己的玩家档案", "玩家档案", "维护本人关联的玩家档案"),
     ("tag.manage", "管理照片标签", "照片", "新增、重命名和删除照片标签"),
@@ -35,13 +37,14 @@ PERMISSION_DEFINITIONS = (
     ("role.permissions.manage", "管理角色权限", "角色管理", "调整固定角色的能力集合"),
     ("audit.read", "查看审计记录", "系统管理", "查看重要管理操作记录"),
     ("snapshot.publish", "生成归档快照", "系统管理", "同步并生成静态归档快照"),
+    ("home.carousel.manage", "管理首页轮播", "首页", "选择首页轮播照片并调整播放顺序"),
 )
 ALLOWED_PERMISSIONS = {item[0] for item in PERMISSION_DEFINITIONS}
 USER_PERMISSIONS = {
     code for code in ALLOWED_PERMISSIONS
     if not code.endswith(".any")
     and not code.startswith(("user.", "role.", "audit."))
-    and code not in {"snapshot.publish", "tag.manage"}
+    and code not in {"snapshot.publish", "tag.manage", "home.carousel.manage"}
 }
 
 

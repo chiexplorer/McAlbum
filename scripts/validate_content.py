@@ -30,6 +30,7 @@ COLLECTIONS = (
 SCHEMA_FILES: dict[str, str] = {
     "built-in-stories": "built-in-story.schema.json",
     "site": "site.schema.json",
+    "home-carousel": "home-carousel.schema.json",
     "media-assets": "media-asset.schema.json",
     "photos": "photo.schema.json",
     "stories": "story.schema.json",
@@ -103,6 +104,8 @@ def schema_key_for(path: Path) -> str | None:
     relative = path.relative_to(CONTENT_ROOT)
     if relative == Path("site.json"):
         return "site"
+    if relative == Path("home-carousel.json"):
+        return "home-carousel"
     return path.parent.name if path.parent.name in COLLECTIONS else None
 
 

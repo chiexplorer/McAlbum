@@ -52,6 +52,27 @@
         }
       }
     },
+    "/api/public/home-carousel": {
+      "get": {
+        "tags": [
+          "public-content"
+        ],
+        "summary": "Get Home Carousel",
+        "operationId": "get_home_carousel_api_public_home_carousel_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicHomeCarousel"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/public/photos": {
       "get": {
         "tags": [
@@ -529,6 +550,81 @@
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/manage/media/avatar": {
+      "post": {
+        "tags": [
+          "media"
+        ],
+        "summary": "Upload Avatar",
+        "operationId": "upload_avatar_api_manage_media_avatar_post",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "mcalbum_csrf",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mcalbum Csrf"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_avatar_api_manage_media_avatar_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MediaAssetResponse"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1723,6 +1819,150 @@
         }
       }
     },
+    "/api/admin/home-carousel": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Read Home Carousel",
+        "operationId": "read_home_carousel_api_admin_home_carousel_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeCarouselResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Save Home Carousel",
+        "operationId": "save_home_carousel_api_admin_home_carousel_put",
+        "parameters": [
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Csrf-Token"
+            }
+          },
+          {
+            "name": "mcalbum_csrf",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Mcalbum Csrf"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HomeCarouselWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeCarouselResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/photos": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List All Photos",
+        "operationId": "list_all_photos_api_admin_photos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PhotoResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List All Photos Api Admin Photos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/stories": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "List All Stories",
+        "operationId": "list_all_stories_api_admin_stories_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StoryResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List All Stories Api Admin Stories Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/tags": {
       "post": {
         "tags": [
@@ -2480,6 +2720,20 @@
   },
   "components": {
     "schemas": {
+      "Body_upload_avatar_api_manage_media_avatar_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_avatar_api_manage_media_avatar_post"
+      },
       "Body_upload_media_api_manage_media_post": {
         "properties": {
           "file": {
@@ -2648,6 +2902,90 @@
         ],
         "title": "HealthResponse",
         "description": "API 进程健康状态。"
+      },
+      "HomeCarouselResponse": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "title": "Mode"
+          },
+          "photo_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Photo Ids"
+          },
+          "selections": {
+            "items": {
+              "$ref": "#/components/schemas/HomeCarouselSelection"
+            },
+            "type": "array",
+            "title": "Selections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "photo_ids",
+          "selections"
+        ],
+        "title": "HomeCarouselResponse"
+      },
+      "HomeCarouselSelection": {
+        "properties": {
+          "photo_id": {
+            "type": "string",
+            "title": "Photo Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "photo_id",
+          "title",
+          "available"
+        ],
+        "title": "HomeCarouselSelection"
+      },
+      "HomeCarouselWrite": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "title": "Mode"
+          },
+          "photo_ids": {
+            "items": {
+              "type": "string",
+              "maxLength": 120,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Photo Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "photo_ids"
+        ],
+        "title": "HomeCarouselWrite"
       },
       "LoginRequest": {
         "properties": {
@@ -3053,6 +3391,17 @@
             },
             "type": "array",
             "title": "Work Ids"
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
           }
         },
         "type": "object",
@@ -3170,6 +3519,31 @@
           "y"
         ],
         "title": "PublicFocalPoint"
+      },
+      "PublicHomeCarousel": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "manual"
+            ],
+            "title": "Mode"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPhotoEntry"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mode",
+          "items"
+        ],
+        "title": "PublicHomeCarousel"
       },
       "PublicMediaAsset": {
         "properties": {
@@ -3585,6 +3959,13 @@
             },
             "type": "object",
             "title": "Player Avatars"
+          },
+          "player_uploaded_avatars": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Player Uploaded Avatars"
           }
         },
         "type": "object",

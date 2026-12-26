@@ -50,7 +50,7 @@ usePageSeo({
           <div><dt>状态</dt><dd>编辑草稿</dd></div>
         </dl>
         <RelatedContentList :items="[
-          ...content.stories.map(story => ({ title: story.title, meta: '历史专题', to: `/stories/${story.id}` })),
+          ...content.stories.map(story => ({ title: story.title, meta: '作品集', to: `/stories/${story.id}` })),
         ]" />
         <div class="photo-detail__actions">
           <a class="photo-detail__download" :href="content.asset.originalUrl" download>下载原图</a>

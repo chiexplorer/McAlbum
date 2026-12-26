@@ -15,3 +15,4 @@ class PublicServerStatus(BaseModel):
     online_players: int | None = None
     players: list[str] = []
     player_avatars: dict[str, str] = Field(default_factory=dict)
+    player_uploaded_avatars: dict[str, str] = Field(default_factory=dict)

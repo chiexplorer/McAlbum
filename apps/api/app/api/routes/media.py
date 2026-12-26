@@ -11,6 +11,7 @@ from app.core.rate_limit import check_limit
 from app.repositories.content import ContentRepository
 from app.schemas.content import MediaAssetResponse
 from app.services.media import MediaService
+from app.services.player_avatars import PlayerAvatarService
 
 router = APIRouter(prefix="/manage/media")
 
@@ -28,6 +29,16 @@ def check_upload_limit(principal: PrincipalDep) -> None:
 
 
 UploadLimited = Annotated[None, Depends(check_upload_limit)]
+
+
+@router.post("/avatar", response_model=MediaAssetResponse, status_code=status.HTTP_201_CREATED)
+def upload_avatar(
+    principal: CsrfPrincipal,
+    file: Annotated[UploadFile, File()],
+    db: Db,
+    _limited: UploadLimited,
+) -> MediaAssetResponse:
+    return PlayerAvatarService(db).upload(principal, file)
 
 
 @router.get("", response_model=list[MediaAssetResponse])

@@ -5,6 +5,7 @@ import type {
   AlbumContent,
   ContentRepository,
   HomeContent,
+  HomeCarouselContent,
   PhotoDetailContent,
   PlayerDetailContent,
   PlayerIndexContent,
@@ -14,12 +15,14 @@ import type {
 } from './content-repository'
 import {
   photoSchema,
+  homeCarouselSchema,
   playerSchema,
   siteContentSchema,
   storySchema,
   publicMediaAssetSchema,
   builtInStoryPackageSchema,
 } from '~/schemas/content'
+import { automaticCarouselPhotos } from '~/services/home-carousel'
 
 class JsonContentRepository implements ContentRepository {
   private readonly site = siteContentSchema.parse(publicContentSources.site)
@@ -60,6 +63,20 @@ class JsonContentRepository implements ContentRepository {
     }
 
     return { site: this.site, featuredStory, coverAsset, recentPhotos }
+  }
+
+  getHomeCarousel(): HomeCarouselContent {
+    const settings = homeCarouselSchema.parse(publicContentSources.homeCarousel)
+    const photos = this.getAlbumContent().photos
+    const byId = new Map(photos.map(entry => [entry.photo.id, entry]))
+    return {
+      mode: settings.mode,
+      items: settings.mode === 'auto' ? automaticCarouselPhotos(photos)
+        : settings.photoIds.flatMap((id) => {
+            const entry = byId.get(id)
+            return entry ? [entry] : []
+          }),
+    }
   }
 
   getAlbumContent(): AlbumContent {
@@ -122,6 +139,7 @@ class JsonContentRepository implements ContentRepository {
 const repository = new JsonContentRepository()
 
 export const getHomeContent = (): HomeContent => repository.getHomeContent()
+export const getHomeCarousel = (): HomeCarouselContent => repository.getHomeCarousel()
 export const getAlbumContent = (): AlbumContent => repository.getAlbumContent()
 export const getPhotoContent = (id: string): PhotoDetailContent | undefined => repository.getPhotoContent(id)
 export const getStoryContent = (id: string): StoryDetailContent | undefined => repository.getStoryContent(id)

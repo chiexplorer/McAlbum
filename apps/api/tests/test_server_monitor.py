@@ -92,3 +92,24 @@ def test_transient_failure_uses_bounded_stale_snapshot(monkeypatch) -> None:
     expired = service.snapshot()
     assert not expired.available and not expired.stale
     assert expired.minecraft_version is None
+
+
+def test_avatar_database_failure_keeps_monitor_available(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from sqlalchemy.exc import SQLAlchemyError
+
+    from app.api.routes.server_status import server_status
+    from app.repositories.player_avatars import PlayerAvatarRepository
+
+    def unavailable(_repo, _names):
+        raise SQLAlchemyError("private database error")
+
+    monkeypatch.setattr(PlayerAvatarRepository, "public_urls", unavailable)
+    service = ServerMonitorService(FakeRepository())  # type: ignore[arg-type]
+    db = SimpleNamespace(rollback=lambda: None)
+    result = server_status(service, db)  # type: ignore[arg-type]
+    assert result.available
+    assert result.players == ["Steve"]
+    assert result.player_uploaded_avatars == {}
+    assert "private" not in result.model_dump_json()

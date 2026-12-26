@@ -24,7 +24,7 @@ usePageSeo({ title: `${content.player.name} · 玩家志 · 数字影集`, descr
       </dl>
     </section>
     <RelatedContentList :items="[
-      ...content.works.map(story => ({ title: story.title, meta: '历史专题', to: `/stories/${story.id}` })),
+      ...content.works.map(story => ({ title: story.title, meta: '作品集', to: `/stories/${story.id}` })),
     ]" />
   </main>
 </template>

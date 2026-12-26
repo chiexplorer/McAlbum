@@ -77,6 +77,7 @@ def public_content_projection() -> dict[str, object]:
 
     return {
         "site": json.loads((ROOT / "content" / "site.json").read_text(encoding="utf-8")),
+        "homeCarousel": json.loads((ROOT / "content" / "home-carousel.json").read_text(encoding="utf-8")),
         "photos": photos,
         "stories": stories,
         "players": players,
@@ -89,7 +90,8 @@ def entity_ids(collection: str) -> list[str]:
 
 def write_discovery_files() -> None:
     site_url = os.environ.get("NUXT_PUBLIC_SITE_URL", "http://localhost:3000").rstrip("/")
-    paths = ["/", "/album", "/stories", "/players"]
+    paths = ["/", "/album", "/stories", "/players", "/rules", "/history",
+             "/facilities", "/violations", "/creations"]
     paths += [f"/photos/{quote(item)}" for item in entity_ids("photos")]
     paths += [f"/stories/{quote(item)}" for item in entity_ids("stories")]
     paths += [f"/stories/{quote(item)}" for item in entity_ids("built-in-stories")]

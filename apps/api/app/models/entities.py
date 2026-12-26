@@ -183,6 +183,27 @@ class Tag(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 
+class HomeCarouselSettings(Base):
+    """首页轮播的单例配置，更新时作为整组图片排序的锁。"""
+
+    __tablename__ = "home_carousel_settings"
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+
+
+class HomeCarouselItem(Base):
+    """以普通列保存轮播顺序和稳定照片引用。"""
+
+    __tablename__ = "home_carousel_items"
+
+    position: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    photo_id: Mapped[str] = mapped_column(
+        ForeignKey("photos.id", ondelete="CASCADE"), unique=True, nullable=False,
+    )
+
+
 class Story(PublicationMixin, Base):
     __tablename__ = "stories"
 

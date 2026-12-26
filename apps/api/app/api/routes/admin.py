@@ -15,12 +15,37 @@ from app.schemas.auth import (
     UserRoleUpdate,
     UserSummary,
 )
-from app.schemas.content import TagResponse, TagWrite
+from app.schemas.content import PhotoResponse, StoryResponse, TagResponse, TagWrite
+from app.schemas.home_carousel import HomeCarouselResponse, HomeCarouselWrite
 from app.services.auth import AuthService
+from app.services.content import ContentService
+from app.services.home_carousel import HomeCarouselService
 from app.services.publication import PublicationService
 from app.services.tags import TagService
 
 router = APIRouter(prefix="/admin")
+
+
+@router.get("/home-carousel", response_model=HomeCarouselResponse)
+def read_home_carousel(principal: PrincipalDep, db: Db) -> HomeCarouselResponse:
+    return HomeCarouselService(db).read(principal)
+
+
+@router.put("/home-carousel", response_model=HomeCarouselResponse)
+def save_home_carousel(
+    payload: HomeCarouselWrite, principal: CsrfPrincipal, db: Db,
+) -> HomeCarouselResponse:
+    return HomeCarouselService(db).save(principal, payload)
+
+
+@router.get("/photos", response_model=list[PhotoResponse])
+def list_all_photos(principal: PrincipalDep, db: Db) -> list[object]:
+    return ContentService(db).list_all("photo", principal)
+
+
+@router.get("/stories", response_model=list[StoryResponse])
+def list_all_stories(principal: PrincipalDep, db: Db) -> list[object]:
+    return ContentService(db).list_all("story", principal)
 
 
 @router.post("/tags", response_model=TagResponse, status_code=status.HTTP_201_CREATED)

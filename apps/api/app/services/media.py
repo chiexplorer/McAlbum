@@ -45,8 +45,10 @@ class MediaService:
         captured_at: datetime,
         focal_x: float,
         focal_y: float,
+        *,
+        permission: str = "photo.create",
     ) -> MediaAsset:
-        AuthService.require(principal, "photo.create")
+        AuthService.require(principal, permission)
         if not 1 <= len(alt_text) <= 240:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "替代文本长度必须为 1 到 240")
         if not 0 <= focal_x <= 1 or not 0 <= focal_y <= 1:

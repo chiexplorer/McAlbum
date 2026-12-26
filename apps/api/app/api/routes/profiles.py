@@ -10,6 +10,7 @@ from app.api.dependencies import CsrfPrincipal, Db, PrincipalDep
 from app.core.security import utc_now
 from app.models import MediaAsset, Player, StoryPlayerLink
 from app.repositories.content import ContentRepository
+from app.repositories.player_avatars import PlayerAvatarRepository
 from app.schemas.content import PlayerProfile, PlayerProfileUpdate
 from app.services.auth import AuthService
 
@@ -25,6 +26,7 @@ def profile_response(db: Session, player: Player) -> dict[str, object]:
         "bio": player.bio,
         "status": player.status,
         "avatar_asset_id": player.avatar_asset_id,
+        "avatar_url": PlayerAvatarRepository(db).asset_url(player.avatar_asset_id),
         "joined_at": player.joined_at,
         "work_ids": list(
             db.scalars(
@@ -51,7 +53,8 @@ def update_profile(
     AuthService.require(principal, "profile.manage.own")
     if payload.avatar_asset_id:
         asset = db.get(MediaAsset, payload.avatar_asset_id)
-        if asset is None or (not principal.is_admin and asset.owner_user_id != principal.user.id):
+        if (asset is None or asset.processing_status != "ready"
+                or (not principal.is_admin and asset.owner_user_id != principal.user.id)):
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "头像媒体不可用")
     now = utc_now()
     player = ContentRepository(db).player_for_user(principal.user.player_id)

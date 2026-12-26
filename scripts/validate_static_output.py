@@ -57,7 +57,8 @@ def route_file(route: str) -> Path:
 
 
 def expected_routes() -> list[str]:
-    routes = ["/", "/album", "/stories", "/players"]
+    routes = ["/", "/album", "/stories", "/players", "/rules", "/history",
+              "/facilities", "/violations", "/creations"]
     routes.extend(f"/photos/{item}" for item in collection_ids("photos"))
     routes.extend(f"/stories/{item}" for item in collection_ids("stories"))
     routes.extend(f"/players/{item}" for item in collection_ids("players"))

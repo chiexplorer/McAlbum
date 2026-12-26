@@ -3,6 +3,8 @@
 from app.models.entities import (
     AuditLog,
     Comment,
+    HomeCarouselItem,
+    HomeCarouselSettings,
     MediaAsset,
     MediaVariant,
     Permission,
@@ -23,6 +25,8 @@ from app.models.entities import (
 __all__ = [
     "AuditLog",
     "Comment",
+    "HomeCarouselItem",
+    "HomeCarouselSettings",
     "MediaAsset",
     "MediaVariant",
     "Permission",

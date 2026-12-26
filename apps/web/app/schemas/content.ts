@@ -6,6 +6,12 @@ const schemaReference = z.string().optional()
 const timestampSchema = z.iso.datetime({ offset: true })
 const beijingTimeZoneSchema = z.literal('Asia/Shanghai')
 
+export const homeCarouselSchema = z.object({
+  $schema: schemaReference,
+  mode: z.enum(['auto', 'manual']),
+  photoIds: z.array(entityIdSchema).max(5).refine(ids => new Set(ids).size === ids.length),
+}).strict()
+
 export const publicationStatusSchema = z.enum([
   'draft',
   'pending',

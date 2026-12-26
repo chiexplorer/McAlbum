@@ -1,0 +1,5 @@
+{
+  "$schema": "../contracts/json-schema/home-carousel.schema.json",
+  "mode": "auto",
+  "photoIds": []
+}

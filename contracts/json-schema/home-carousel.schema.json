@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mcalbum.local/schemas/home-carousel.schema.json",
+  "title": "首页轮播公开快照",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["mode", "photoIds"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "mode": { "enum": ["auto", "manual"] },
+    "photoIds": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" }
+    }
+  }
+}

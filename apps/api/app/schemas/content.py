@@ -21,6 +21,7 @@ class PlayerProfile(PlayerProfileUpdate):
 
     id: str
     work_ids: list[str]
+    avatar_url: str | None = None
 
 
 class MediaVariantResponse(BaseModel):

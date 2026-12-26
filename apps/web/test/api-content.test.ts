@@ -51,6 +51,16 @@ const storyEntry = {
 } as const
 
 describe('ApiContentRepository', () => {
+  it('保持管理员轮播顺序，并允许手动列表全部失效后为空', async () => {
+    const second = { ...entry, photo: { ...entry.photo, id: 'photo-second' } }
+    const fetcher = vi.fn().mockResolvedValue({ mode: 'manual', items: [second, entry] })
+    const repository = new ApiContentRepository('http://localhost:8000/api', fetcher)
+    const carousel = await repository.getHomeCarousel()
+    expect(carousel.items.map(item => item.photo.id)).toEqual(['photo-second', 'photo-live-test'])
+    fetcher.mockResolvedValue({ mode: 'manual', items: [] })
+    expect((await repository.getHomeCarousel()).items).toEqual([])
+  })
+
   it('从公开接口读取并校验照片列表', async () => {
     const fetcher = vi.fn().mockResolvedValue([entry])
     const repository = new ApiContentRepository('http://localhost:8000/api', fetcher)

@@ -38,7 +38,18 @@ class PublicContentService:
         self.repo = PublicContentRepository(db)
 
     def list_photos(self) -> list[PublicPhotoEntry]:
-        rows = self.repo.list_photos()
+        return self._photo_entries(self.repo.list_photos())
+
+    def carousel_photos(self, photo_ids: list[str] | None = None) -> list[PublicPhotoEntry]:
+        entries = self._photo_entries(self.repo.carousel_photos(photo_ids))
+        if photo_ids is None:
+            return entries
+        by_id = {entry.photo.id: entry for entry in entries}
+        return [by_id[photo_id] for photo_id in photo_ids if photo_id in by_id]
+
+    def _photo_entries(self, rows: list[tuple[Photo, MediaAsset]]) -> list[PublicPhotoEntry]:
+        """统一使用公开模型投影图片，避免轮播携带账号和内部存储信息。"""
+
         variants = self.repo.variants_by_asset([asset.id for _, asset in rows])
         tags = self.repo.tags_by_photo([photo.id for photo, _ in rows])
         return [

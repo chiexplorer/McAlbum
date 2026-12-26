@@ -18,6 +18,7 @@ from app.core.config import get_settings
 from app.models import Comment, MediaAsset, MediaVariant, Photo, Story, User
 from app.services.auth import AuthService, Principal
 from app.services.content import ContentService
+from app.services.home_carousel import HomeCarouselService
 
 PROJECT_ROOT = Path(__file__).resolve().parents[4]
 CONTENT_ROOT = PROJECT_ROOT / "content"
@@ -173,6 +174,14 @@ class PublicationService:
                     "isMock": False,
                 },
             )
+        carousel = HomeCarouselService(self.db).public()
+        write_json_atomic(CONTENT_ROOT / "home-carousel.json", {
+            "$schema": "../contracts/json-schema/home-carousel.schema.json",
+            "mode": carousel.mode,
+            "photoIds": (
+                [entry.photo.id for entry in carousel.items] if carousel.mode == "manual" else []
+            ),
+        })
         return {
             "media": len(media),
             "photos": len(photos),

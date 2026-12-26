@@ -12,6 +12,7 @@ const statusSchema = z.object({
   online_players: z.number().int().nonnegative().nullable(),
   players: z.array(z.string()),
   player_avatars: z.record(z.string(), z.string().url()).default({}),
+  player_uploaded_avatars: z.record(z.string(), z.string().regex(/^\/media\/[^?#]+$/)).default({}),
 })
 export type ServerStatus = z.infer<typeof statusSchema>
 

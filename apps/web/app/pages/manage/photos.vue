@@ -33,6 +33,8 @@ const file = ref<File | null>(null)
 const altText = ref('')
 const focalX = ref(0.5)
 const focalY = ref(0.5)
+const localPreviewUrl = ref('')
+const previewFailed = ref(false)
 const titleWasEdited = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -46,13 +48,30 @@ const availableMedia = computed(() => media.value.filter(item => !usedAssetIds.v
 const editableMedia = computed(() => media.value.filter(item => (
   item.id === form.asset_id || !usedAssetIds.value.has(item.id)
 )))
+const selectedMedia = computed(() => media.value.find(item => item.id === form.asset_id))
+const previewUrl = computed(() => localPreviewUrl.value
+  || selectedMedia.value?.variants.find(variant => variant.name === 'w960')?.url
+  || selectedMedia.value?.variants.find(variant => variant.name !== 'placeholder')?.url
+  || '')
+const previewPosition = computed(() => `${focalX.value * 100}% ${focalY.value * 100}%`)
+
+// 本地预览不上传文件，切换图片和离开页面时释放浏览器持有的文件引用。
+watch(file, (selected) => {
+  if (localPreviewUrl.value) URL.revokeObjectURL(localPreviewUrl.value)
+  localPreviewUrl.value = selected ? URL.createObjectURL(selected) : ''
+}, { flush: 'sync' })
+watch(previewUrl, () => { previewFailed.value = false })
+onBeforeUnmount(() => {
+  if (localPreviewUrl.value) URL.revokeObjectURL(localPreviewUrl.value)
+})
 
 useHead({ title: '上传照片 · 数字影集' })
 onMounted(async () => {
   if (!await api.restore()) return
   [photos.value, media.value, tagOptions.value] = await Promise.all([
     api.request<PhotoItem[]>('/manage/photos'), api.request<MediaItem[]>('/manage/media'),
-    api.request<TagItem[]>('/manage/tags'),
+    ['photo.create', 'photo.update.own', 'tag.manage'].some(api.can)
+      ? api.request<TagItem[]>('/manage/tags') : Promise.resolve([]),
   ])
   const requestedAsset = typeof route.query.asset === 'string' ? route.query.asset : ''
   if (requestedAsset && availableMedia.value.some(item => item.id === requestedAsset)) {
@@ -68,6 +87,8 @@ function applyMediaDefaults(assetId: string) {
   form.title = defaults.title
   if (defaults.capturedAt) form.captured_at = defaults.capturedAt
   altText.value = asset.alt_text
+  focalX.value = asset.focal_x
+  focalY.value = asset.focal_y
   titleWasEdited.value = false
 }
 
@@ -82,6 +103,8 @@ function selectFile(event: Event) {
   if (!file.value) return
   const switchedFromLibrary = Boolean(form.asset_id)
   form.asset_id = ''
+  focalX.value = 0.5
+  focalY.value = 0.5
   if (switchedFromLibrary) {
     altText.value = ''
     if (!titleWasEdited.value) form.title = ''
@@ -116,7 +139,11 @@ function edit(photo: PhotoItem) {
     tags: [...photo.tags], featured: photo.featured, display_variant: photo.display_variant,
   })
   const asset = media.value.find(item => item.id === photo.asset_id)
+  file.value = null
+  if (fileInput.value) fileInput.value.value = ''
   altText.value = asset?.alt_text ?? ''
+  focalX.value = asset?.focal_x ?? 0.5
+  focalY.value = asset?.focal_y ?? 0.5
   titleWasEdited.value = true
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
@@ -204,6 +231,7 @@ async function remove(photo: PhotoItem) {
   try {
     const updated = await api.request<PhotoItem>(`/manage/photos/${photo.id}`, { method: 'DELETE' })
     photos.value[photos.value.findIndex(item => item.id === updated.id)] = updated
+    if (editingId.value === photo.id) clear()
   } catch (caught) { error.value = api.errorMessage(caught) }
 }
 </script>
@@ -222,8 +250,6 @@ async function remove(photo: PhotoItem) {
           <label class="manage-file">上传新的 PNG、JPEG 或 WebP<input ref="fileInput" type="file" accept="image/png,image/jpeg,image/webp" @change="selectFile"><small>若文件名包含类似 2026-09-06_17.16.37 的日期，将自动填入拍摄日期。</small></label>
           <label>或者使用媒体库中的图片<select v-model="form.asset_id" @change="selectMedia"><option value="">暂不选择已有图片</option><option v-for="item in availableMedia" :key="item.id" :value="item.id">{{ item.alt_text }}（{{ item.id.slice(0, 14) }}…）</option></select><small>只列出尚未编目的图片；选择后自动填充标题和拍摄日期。</small></label>
           <label v-if="file" class="manage-span">画面替代文本<textarea v-model.trim="altText" maxlength="240" rows="3" required placeholder="简洁描述画面内容" @input="syncTitleFromAltText" /><small>会自动填入标题，之后仍可分别修改。</small></label>
-          <label v-if="file">横向焦点<input v-model.number="focalX" type="range" min="0" max="1" step="0.01"><output>{{ focalX.toFixed(2) }}</output></label>
-          <label v-if="file">纵向焦点<input v-model.number="focalY" type="range" min="0" max="1" step="0.01"><output>{{ focalY.toFixed(2) }}</output></label>
         </div>
       </fieldset>
       <fieldset class="manage-step manage-span">
@@ -247,7 +273,23 @@ async function remove(photo: PhotoItem) {
             </details>
             <small>可多选；候选项由管理员维护。</small>
           </div>
-          <label>版式<select v-model="form.display_variant"><option value="normal">普通</option><option value="featured">精选</option><option value="portrait">竖幅</option><option value="note">札记</option></select></label>
+          <div class="manage-photo-composition manage-span">
+            <div class="manage-photo-composition__controls">
+              <label>版式<select v-model="form.display_variant"><option value="normal">普通</option><option value="featured">精选</option><option value="portrait">竖幅</option><option value="note">札记</option></select></label>
+              <label for="photo-focal-x"><span>横向位置 <output for="photo-focal-x">{{ Math.round(focalX * 100) }}%</output></span><input id="photo-focal-x" v-model.number="focalX" type="range" min="0" max="1" step="0.01" :disabled="!file" :aria-valuetext="`${Math.round(focalX * 100)}%`"><small>左侧 0% — 右侧 100%</small></label>
+              <label for="photo-focal-y"><span>纵向位置 <output for="photo-focal-y">{{ Math.round(focalY * 100) }}%</output></span><input id="photo-focal-y" v-model.number="focalY" type="range" min="0" max="1" step="0.01" :disabled="!file" :aria-valuetext="`${Math.round(focalY * 100)}%`"><small>顶部 0% — 底部 100%</small></label>
+              <small v-if="selectedMedia && !file" class="manage-field-note">已有图片沿用入库时保存的焦点位置。</small>
+            </div>
+            <figure class="manage-photo-preview" aria-label="照片版式预览">
+              <div class="manage-photo-preview__stage">
+                <div v-if="previewUrl && !previewFailed" class="manage-photo-preview__crop" :data-variant="form.display_variant">
+                  <img :src="previewUrl" :alt="altText || form.title || '所选照片预览'" :width="selectedMedia?.width ?? 1600" :height="selectedMedia?.height ?? 900" :style="{ objectPosition: previewPosition }" @error="previewFailed = true">
+                </div>
+                <p v-else>{{ previewFailed ? '预览加载失败，请检查图片是否可访问。' : '选择图片后，在这里预览版式和画面位置。' }}</p>
+              </div>
+              <figcaption>裁切预览 · 相册按原图比例排列，实际展示尺寸随页面变化。<span v-if="file">滑动可调整裁切位置；图片与窗口比例相近时，位置变化较小。</span></figcaption>
+            </figure>
+          </div>
           <label class="manage-check"><input v-model="form.featured" type="checkbox">加入精选候选</label>
         </div>
       </fieldset>
@@ -256,10 +298,15 @@ async function remove(photo: PhotoItem) {
       <div class="manage-actions manage-span"><button class="manage-primary" type="submit" :disabled="busy">{{ busy ? (file ? '正在处理图片……' : '正在保存……') : (editingId ? '保存修订' : '上传并保存草稿') }}</button><button v-if="editingId" type="button" @click="clear">上传另一张</button></div>
     </form>
     <section class="manage-records">
-      <h2>照片记录</h2>
+      <h2>我的照片记录</h2>
       <article v-for="photo in photos" :key="photo.id">
         <div><span class="manage-status" :data-status="photo.status">{{ photo.status }}</span><h3>{{ photo.title }}</h3><p>{{ photo.description }}</p><small v-if="photo.rejection_reason">退回原因：{{ photo.rejection_reason }}</small></div>
-        <div class="manage-actions"><button v-if="photo.author_user_id === api.session.value?.user.id && api.can('photo.update.own')" type="button" @click="edit(photo)">编辑</button><button v-if="photo.author_user_id === api.session.value?.user.id && ['draft', 'rejected', 'archived'].includes(photo.status) && api.can('photo.publish.own')" type="button" @click="transition(photo, 'published')">发布</button><button v-if="photo.author_user_id === api.session.value?.user.id && photo.status === 'published' && api.can('photo.archive.own')" type="button" @click="transition(photo, 'archived')">归档</button><button v-if="photo.status !== 'deleted' && api.can('photo.delete.any')" type="button" @click="remove(photo)">删除</button></div>
+        <div class="manage-actions">
+          <button v-if="photo.status !== 'deleted' && photo.author_user_id === api.session.value?.user.id && api.can('photo.update.own')" type="button" @click="edit(photo)">编辑</button>
+          <button v-if="photo.author_user_id === api.session.value?.user.id && ['draft', 'rejected', 'archived'].includes(photo.status) && api.can('photo.publish.own')" type="button" @click="transition(photo, 'published')">发布</button>
+          <button v-if="photo.author_user_id === api.session.value?.user.id && photo.status === 'published' && api.can('photo.archive.own')" type="button" @click="transition(photo, 'archived')">归档</button>
+          <button v-if="photo.status !== 'deleted' && photo.author_user_id === api.session.value?.user.id && (api.can('photo.delete.own') || api.can('photo.delete.any'))" type="button" @click="remove(photo)">删除</button>
+        </div>
       </article>
     </section>
   </ManageShell>

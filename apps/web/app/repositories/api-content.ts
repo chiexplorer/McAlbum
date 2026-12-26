@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import type {
   PhotoArchiveMonth,
+  HomeCarouselContent,
   PhotoDetailContent,
   PhotoFeedPage,
   PhotoFeedQuery,
@@ -58,6 +59,13 @@ export class ApiContentRepository {
     private readonly apiBase: string,
     private readonly fetcher: PublicFetcher = $fetch,
   ) {}
+
+  async getHomeCarousel(): Promise<HomeCarouselContent> {
+    const payload = await this.fetcher<unknown>(`${this.apiBase}/public/home-carousel`)
+    return z.object({
+      mode: z.enum(['auto', 'manual']), items: z.array(resolvedPhotoSchema).max(5),
+    }).strict().parse(payload)
+  }
 
   async getPhotos(): Promise<ResolvedPhoto[]> {
     const payload = await this.fetcher<unknown>(`${this.apiBase}/public/photos`)

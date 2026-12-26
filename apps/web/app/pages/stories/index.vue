@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { stories, refreshing, usingSnapshot } = usePublicStories()
 usePageSeo({
-  title: '历史作品集 · 数字影集',
+  title: '作品集 · 数字影集',
   description: '以作品集形式阅读服务器的建设、活动与共同经历。',
 })
 </script>
@@ -9,17 +9,17 @@ usePageSeo({
 <template>
   <main id="main-content" class="listing-page page-container page-container--wide">
     <header class="page-intro">
-      <p class="section-kicker">历史作品集</p>
+      <p class="section-kicker">作品集</p>
       <h1>虚拟的世界，真实的故事</h1>
       <p>专题不是照片堆叠，而是把场景、经过与余韵重新编成一条可以阅读的路线。</p>
       <p v-if="usingSnapshot && !refreshing" class="content-sync-note">当前展示离线快照；公开 API 恢复后刷新页面即可同步最新内容。</p>
     </header>
 
-    <section class="portfolio-grid" aria-label="历史专题列表">
+    <section class="portfolio-grid" aria-label="作品集列表">
       <NuxtLink v-for="entry in stories" :key="entry.story.id" :to="`/stories/${entry.story.id}`" class="portfolio-card">
         <AppMedia :asset="entry.coverAsset" sizes="(max-width: 720px) 100vw, 70vw" />
         <div>
-          <p class="section-kicker">历史专题</p>
+          <p class="section-kicker">作品集</p>
           <h2>{{ entry.story.title }}</h2>
           <p>{{ entry.story.summary }}</p>
           <span>进入作品集 →</span>
